@@ -1,0 +1,67 @@
+simplemail/
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml
+│   │   └── publish.yml
+│   ├── ISSUE_TEMPLATE/
+│   └── pull_request_template.md
+│
+├── src/
+│   └── simplemail/
+│       ├── __init__.py
+│       ├── client.py
+│       ├── exceptions.py
+│       ├── models.py
+│       ├── py.typed
+│       │
+│       ├── imap/
+│       │   ├── __init__.py
+│       │   ├── client.py
+│       │   ├── connection.py
+│       │   └── search.py
+│       │
+│       ├── smtp/
+│       │   ├── __init__.py
+│       │   ├── client.py
+│       │   └── connection.py
+│       │
+│       └── utils/
+│           ├── __init__.py
+│           ├── normalization.py
+│           └── parsing.py
+│
+├── tests/
+│   ├── conftest.py
+│   ├── unit/
+│   │   ├── test_imap_client.py
+│   │   ├── test_imap_connection.py
+│   │   ├── test_smtp_client.py
+│   │   ├── test_normalization.py
+│   │   └── test_parsing.py
+│   ├── integration/
+│   └── fixtures/
+│
+├── docs/
+│   ├── index.md
+│   ├── getting-started.md
+│   ├── configuration.md
+│   ├── imap.md
+│   ├── smtp.md
+│   └── api-reference.md
+│
+├── examples/
+│   ├── fetch_emails.py
+│   ├── filter_emails.py
+│   └── send_email.py
+│
+├── .gitignore
+├── .python-version
+├── .pre-commit-config.yaml
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── LICENSE
+├── README.md
+├── mkdocs.yml
+├── pyproject.toml
+└── uv.lock
