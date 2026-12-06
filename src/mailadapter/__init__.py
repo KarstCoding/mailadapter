@@ -1,9 +1,10 @@
 from .imap.client import IMAPClient
-from .imap.asnyc_client import AsyncIMAPClient
+from .imap.async_client import AsyncIMAPClient
 from .imap.search import SearchCriteria
 from .servers import ServerConfig, SMTPServers, IMAPServers
 
 from .exceptions import (
+    MailAdapterError,
     EmailClientError,
     FetchError,
     EmailConnectionError,
@@ -16,11 +17,12 @@ from .exceptions import (
 
 
 __all__ = [
-    'AsyncIMAPClient'
+    'AsyncIMAPClient',
     'IMAPClient',
 
     'SearchCriteria',
 
+    'MailAdapterError',
     'EmailClientError',
     'FetchError',
     'EmailConnectionError',

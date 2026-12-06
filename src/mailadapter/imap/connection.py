@@ -22,7 +22,7 @@ class IMAPConnection:
         self._connection: imaplib.IMAP4 | None = None
 
 
-    def __enter__(self) -> imaplib.IMAP4_SSL:
+    def __enter__(self) -> imaplib.IMAP4:
         try:
             self._connect()
             self._authenticate()
@@ -37,11 +37,13 @@ class IMAPConnection:
         return self._connection
 
 
-    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, traceback: TracebackType) -> None:
+    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, traceback: TracebackType | None) -> None:
         self._disconnect()
 
 
     def _connect(self) -> None:
+        assert self._connection is not None
+
         ssl_context = ssl.create_default_context()
 
         try:
@@ -72,6 +74,8 @@ class IMAPConnection:
 
 
     def _authenticate(self) -> None:
+        assert self._connection is not None
+
         try: 
             self._connection.login(self.username, self.password)
 
@@ -87,6 +91,8 @@ class IMAPConnection:
 
 
     def _select_mailbox(self) -> None:
+        assert self._connection is not None
+        
         try:
             status, _ = self._connection.select(self.mailbox, readonly=True)
 

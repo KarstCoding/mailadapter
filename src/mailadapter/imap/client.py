@@ -10,10 +10,6 @@ from .search import SearchCriteria
 
 
 class IMAPClient(_BaseIMAPClient):
-    def __init__(self, server, username, password):
-        super().__init__(server, username, password)
-
-
     def fetch(self, criteria: SearchCriteria) -> list[EmailMessage]:
         return self._imap_fetch(*criteria.build())
 

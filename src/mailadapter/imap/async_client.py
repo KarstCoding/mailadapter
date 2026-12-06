@@ -12,10 +12,6 @@ from .search import SearchCriteria
 
 
 class AsyncIMAPClient(_BaseIMAPClient):
-    def __init__(self, server, username, password):
-        super().__init__(server, username, password)
-
-
     async def fetch(self, criteria: SearchCriteria) -> list[EmailMessage]:
         return await asyncio.to_thread(self._imap_fetch, *criteria.build())
 

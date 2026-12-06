@@ -1,8 +1,8 @@
-# SimpleMail
+# mailadapter
 
 A lightweight, typed Python library for interacting with email servers through IMAP and SMTP.
 
-SimpleMail provides explicit synchronous and asynchronous interfaces, abstracting protocol mechanics and connection management while maintaining predictable execution behavior.
+mailadapter provides explicit synchronous and asynchronous interfaces, abstracting protocol mechanics and connection management while maintaining predictable execution behavior.
 
 ## Features
 
@@ -21,7 +21,7 @@ SimpleMail provides explicit synchronous and asynchronous interfaces, abstractin
 ## Installation
 
 ```bash
-pip install simplemail
+pip install mailadapter
 ```
 
 **Requirements:** Python 3.11 or later.
@@ -31,7 +31,7 @@ pip install simplemail
 ### Synchronous Client
 
 ```python
-from simplemail import IMAPClient, IMAPServers
+from mailadapter import IMAPClient, IMAPServers
 
 client = IMAPClient(
     server=IMAPServers.GMAIL,
@@ -50,7 +50,7 @@ for email in emails:
 ```python
 import asyncio
 
-from simplemail import AsyncIMAPClient, IMAPServers
+from mailadapter import AsyncIMAPClient, IMAPServers
 
 
 async def main():
@@ -73,7 +73,7 @@ Asynchronous clients execute blocking protocol operations in worker threads usin
 
 ## Fetching Emails
 
-SimpleMail provides convenience methods for common retrieval operations.
+mailadapter provides convenience methods for common retrieval operations.
 
 ```python
 # Fetch all emails
@@ -102,7 +102,7 @@ All corresponding asynchronous methods expose equivalent signatures and can be a
 Multiple search criteria can be combined using `SearchCriteria`.
 
 ```python
-from simplemail import SearchCriteria
+from mailadapter import SearchCriteria
 
 emails = client.fetch(
     SearchCriteria(
@@ -161,10 +161,10 @@ Email retrieval is non-destructive and does not mark messages as read.
 
 ### Provider Presets
 
-SimpleMail provides predefined configurations for common email providers.
+mailadapter provides predefined configurations for common email providers.
 
 ```python
-from simplemail import IMAPServers
+from mailadapter import IMAPServers
 
 server = IMAPServers.GMAIL
 ```
@@ -193,7 +193,7 @@ Provider presets contain predefined hostnames, ports and TLS modes. They do not 
 Custom email servers can be configured explicitly.
 
 ```python
-from simplemail import (
+from mailadapter import (
     IMAPClient,
     ServerConfig,
     TLSMode,
@@ -219,17 +219,17 @@ client = IMAPClient(
 | `TLSMode.IMPLICIT` | Establishes an encrypted connection immediately. |
 | `TLSMode.STARTTLS` | Establishes a connection and explicitly upgrades it to TLS before authentication. |
 
-SimpleMail verifies TLS certificates using Python's standard SSL context.
+mailadapter verifies TLS certificates using Python's standard SSL context.
 
 ## Connection Policy
 
 ### Explicit Configuration and Fail-Fast Behavior
 
-SimpleMail follows a strict, fail-fast connection policy.
+mailadapter follows a strict, fail-fast connection policy.
 
 The library establishes connections using the configuration provided by the consumer. It does not attempt to discover, infer, correct or replace connection settings.
 
-Specifically, SimpleMail does not perform:
+Specifically, mailadapter does not perform:
 
 - Automatic server discovery.
 - Automatic port detection.
@@ -247,7 +247,7 @@ Retry strategies, alternative configurations and recovery mechanisms are the res
 
 Provider presets are convenience configurations and do not alter this policy.
 
-**SimpleMail abstracts protocol mechanics, not configuration decisions.**
+**mailadapter abstracts protocol mechanics, not configuration decisions.**
 
 ### Connection Lifecycle
 
@@ -261,7 +261,7 @@ Independent connections also prevent concurrent asynchronous retrieval operation
 
 ## Authentication
 
-SimpleMail's initial implementation supports username-and-password authentication.
+mailadapter's initial implementation supports username-and-password authentication.
 
 Depending on the email provider, an application-specific password may be required. Providers that require OAuth2 exclusively are not supported by password-based authentication.
 
@@ -273,10 +273,10 @@ Credentials should be supplied through environment variables, secret managers or
 
 ## Exception Handling
 
-SimpleMail exposes a structured exception hierarchy, allowing consumers to handle failures at different levels of granularity.
+mailadapter exposes a structured exception hierarchy, allowing consumers to handle failures at different levels of granularity.
 
 ```text
-SimpleMailError
+MailAdapterError
 └── EmailClientError
     ├── EmailConnectionError
     ├── AuthenticationError
@@ -291,8 +291,8 @@ SimpleMailError
 Example:
 
 ```python
-from simplemail import (
-    SimpleMailError,
+from mailadapter import (
+    MailAdapterError,
     AuthenticationError,
     EmailConnectionError,
     FetchError,
@@ -310,7 +310,7 @@ except EmailConnectionError:
 except FetchError:
     print("Email retrieval failed")
 
-except SimpleMailError as exc:
+except MailAdapterError as exc:
     print(f"Email operation failed: {exc}")
 ```
 
@@ -318,7 +318,7 @@ Underlying protocol exceptions are preserved through exception chaining where ap
 
 ## Asynchronous Execution
 
-SimpleMail provides explicit asynchronous interfaces backed by synchronous protocol implementations.
+mailadapter provides explicit asynchronous interfaces backed by synchronous protocol implementations.
 
 Asynchronous execution is thread-based rather than a native asynchronous protocol implementation.
 
@@ -328,7 +328,7 @@ Consumers should configure appropriate connection timeouts and concurrency limit
 
 ## Design Principles
 
-SimpleMail prioritizes:
+mailadapter prioritizes:
 
 - Correctness and predictable behavior.
 - Explicit interfaces over implicit behavior.
@@ -345,7 +345,7 @@ Architectural decisions and their rationale are documented in the project's Arch
 
 ## Project Status
 
-SimpleMail is currently in early development.
+mailadapter is currently in early development.
 
 The initial release focuses on IMAP retrieval and establishes the foundation for subsequent email operations.
 

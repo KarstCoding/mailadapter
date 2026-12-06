@@ -9,15 +9,20 @@ def normalize_date(value: str | date | datetime) -> str:
 
     if isinstance(value, str):
         try:
-            value = parse(
-                value,
-                dayfirst=True,
-                fuzzy=False,
-            )
-        except (ParserError, OverflowError) as exc:
-            raise ValueError(
-                f'Invalid date format: {value!r}'
-            ) from exc
+            value = datetime.fromisoformat(value)
+
+        except ValueError:
+            try:
+                value = parse(
+                    value,
+                    dayfirst=True,
+                    fuzzy=False,
+                )
+
+            except (ParserError, OverflowError) as exc:
+                raise ValueError(
+                    f'Invalid date format: {value!r}'
+                ) from exc
 
     if not isinstance(value, date):
         raise TypeError(

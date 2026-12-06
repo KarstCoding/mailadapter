@@ -1,10 +1,10 @@
-class SimpleMailError(Exception):
+class MailAdapterError(Exception):
     """Base exception for all SimpleMail errors."""
 
 
 
 # ----- Client
-class EmailClientError(SimpleMailError):
+class EmailClientError(MailAdapterError):
     '''Base exception for email client operations.'''
 
 
