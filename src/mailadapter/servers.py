@@ -14,6 +14,16 @@ class ServerConfig:
     port: int
     tls: TLSMode = TLSMode.IMPLICIT
 
+    def __post_init__(self) -> None:
+        if not self.host.strip():
+            raise ValueError('Server hostname cannot be empty')
+
+        if not 1 <= self.port <= 65535:
+            raise ValueError(f'Invalid port: {self.port}')
+
+        if not isinstance(self.tls, TLSMode):
+            raise ValueError(f'Invalid TLS mode: {self.tls!r}')
+
 
 class IMAPServers:
     GMAIL: Final = ServerConfig('imap.gmail.com', 993)

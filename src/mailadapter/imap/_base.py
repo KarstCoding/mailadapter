@@ -48,7 +48,7 @@ class _BaseIMAPClient:
 
         with self._imap() as imap:
             try:
-                status, data = imap.search(None, *criteria)
+                status, data = imap.uid('SEARCH', None, *criteria)
 
             except (OSError, imaplib.IMAP4.abort) as exc:
                 raise EmailConnectionError(
@@ -63,7 +63,7 @@ class _BaseIMAPClient:
 
             for email_id in data[0].split():
                 try:
-                    status, response = imap.fetch(email_id, '(BODY.PEEK[])')
+                    status, response = imap.uid('FETCH', email_id, '(BODY.PEEK[])')
 
                 except (OSError, imaplib.IMAP4.abort) as exc:
                     raise EmailConnectionError(
