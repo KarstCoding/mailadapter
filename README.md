@@ -1,21 +1,18 @@
-# mailadapter
+# MailAdapter
 
-A lightweight, typed Python library for interacting with email servers through IMAP and SMTP.
+A lightweight, typed Python library for integrating email functionality into synchronous and asynchronous applications.
 
-mailadapter provides explicit synchronous and asynchronous interfaces, abstracting protocol mechanics and connection management while maintaining predictable execution behavior.
+MailAdapter abstracts email protocol operations and connection management while maintaining explicit configuration and predictable execution behavior.
 
 ## Features
 
 - Synchronous and asynchronous IMAP clients.
-- Email retrieval and filtering.
-- Composable search criteria.
+- Email retrieval and composable search criteria.
 - Automatic date normalization.
-- Predefined email server configurations.
-- Custom server configuration.
+- Predefined and custom server configurations.
 - Implicit TLS and STARTTLS support.
 - Automatic connection lifecycle management.
-- Structured exception hierarchy.
-- Type-annotated public API.
+- Structured exception handling.
 - Strict, fail-fast connection establishment.
 
 ## Installation
@@ -24,19 +21,27 @@ mailadapter provides explicit synchronous and asynchronous interfaces, abstracti
 pip install mailadapter
 ```
 
-**Requirements:** Python 3.11 or later.
+For development releases:
+
+```bash
+pip install --pre mailadapter
+```
+
+Requires Python 3.11 or later.
 
 ## Quick Start
 
 ### Synchronous Client
 
 ```python
+import os
+
 from mailadapter import IMAPClient, IMAPServers
 
 client = IMAPClient(
     server=IMAPServers.GMAIL,
-    username="user@gmail.com",
-    password="app-password",
+    username=os.environ["EMAIL_USERNAME"],
+    password=os.environ["EMAIL_PASSWORD"],
 )
 
 emails = client.fetch_all_emails()
@@ -49,6 +54,7 @@ for email in emails:
 
 ```python
 import asyncio
+import os
 
 from mailadapter import AsyncIMAPClient, IMAPServers
 
@@ -56,8 +62,8 @@ from mailadapter import AsyncIMAPClient, IMAPServers
 async def main():
     client = AsyncIMAPClient(
         server=IMAPServers.GMAIL,
-        username="user@gmail.com",
-        password="app-password",
+        username=os.environ["EMAIL_USERNAME"],
+        password=os.environ["EMAIL_PASSWORD"],
     )
 
     emails = await client.fetch_all_emails()
@@ -69,37 +75,23 @@ async def main():
 asyncio.run(main())
 ```
 
-Asynchronous clients execute blocking protocol operations in worker threads using `asyncio.to_thread()`, allowing applications to perform email operations without blocking the event loop.
+Asynchronous operations are thread-backed using `asyncio.to_thread()`. Cancellation does not terminate an already-running blocking operation.
 
-## Fetching Emails
-
-mailadapter provides convenience methods for common retrieval operations.
+## Email Retrieval
 
 ```python
-# Fetch all emails
 client.fetch_all_emails()
-
-# Fetch unread emails
 client.fetch_unread()
-
-# Fetch emails from a specific sender
 client.fetch_emails_by_sender("sender@example.com")
-
-# Fetch emails received on or after a date
 client.fetch_emails_by_date("2026-12-01")
 
-# Fetch emails within a date range
 client.fetch_emails_by_date_range(
     start="2026-12-01",
     end="2027-01-01",
 )
 ```
 
-All corresponding asynchronous methods expose equivalent signatures and can be awaited.
-
-### Advanced Search
-
-Multiple search criteria can be combined using `SearchCriteria`.
+Multiple search criteria can be combined:
 
 ```python
 from mailadapter import SearchCriteria
@@ -114,188 +106,65 @@ emails = client.fetch(
 )
 ```
 
-Search criteria are combined using the IMAP protocol's implicit logical AND operation.
+Fetched messages are returned as standard-library `EmailMessage` objects. Retrieval does not mark messages as read.
 
-### Date Normalization
-
-Date-based search methods accept strings, `datetime.date` objects and `datetime.datetime` objects.
-
-```python
-from datetime import date
-
-client.fetch_emails_by_date("2026-12-01")
-
-client.fetch_emails_by_date("01.12.2026")
-
-client.fetch_emails_by_date(date(2026, 12, 1))
-```
-
-Dates are normalized internally to the format required by IMAP.
-
-For unambiguous date interpretation, ISO 8601 (`YYYY-MM-DD`) is recommended.
-
-Date ranges follow IMAP semantics: the start date is inclusive and the end date is exclusive.
-
-### Email Objects
-
-Fetched emails are returned as standard-library `email.message.EmailMessage` objects.
-
-```python
-for email in client.fetch_all_emails():
-    print(email["From"])
-    print(email["To"])
-    print(email["Subject"])
-    print(email["Date"])
-
-    body = email.get_body(
-        preferencelist=("plain", "html")
-    )
-
-    if body is not None:
-        print(body.get_content())
-```
-
-Email retrieval is non-destructive and does not mark messages as read.
+Date filters accept strings, `date` and `datetime` objects. Date ranges are start-inclusive and end-exclusive. ISO 8601 date strings are recommended.
 
 ## Server Configuration
 
-### Provider Presets
+MailAdapter includes presets for common email providers, including Gmail, Outlook, Microsoft 365, Yahoo, iCloud, GMX and others.
 
-mailadapter provides predefined configurations for common email providers.
-
-```python
-from mailadapter import IMAPServers
-
-server = IMAPServers.GMAIL
-```
-
-Available presets include:
-
-| Provider | Constant |
-|---|---|
-| Gmail | `IMAPServers.GMAIL` |
-| Outlook | `IMAPServers.OUTLOOK` |
-| Microsoft 365 | `IMAPServers.MICROSOFT365` |
-| Yahoo | `IMAPServers.YAHOO` |
-| iCloud | `IMAPServers.ICLOUD` |
-| AOL | `IMAPServers.AOL` |
-| GMX | `IMAPServers.GMX` |
-| WEB.DE | `IMAPServers.WEBDE` |
-| T-Online | `IMAPServers.T_ONLINE` |
-| Zoho | `IMAPServers.ZOHO` |
-| Fastmail | `IMAPServers.FASTMAIL` |
-| Mail.com | `IMAPServers.MAILCOM` |
-
-Provider presets contain predefined hostnames, ports and TLS modes. They do not perform automatic server discovery or guarantee authentication compatibility.
-
-### Custom Server Configuration
-
-Custom email servers can be configured explicitly.
+Custom servers can be configured explicitly:
 
 ```python
-from mailadapter import (
-    IMAPClient,
-    ServerConfig,
-    TLSMode,
-)
+from mailadapter import ServerConfig, TLSMode
 
 server = ServerConfig(
     host="mail.example.com",
     port=993,
     tls=TLSMode.IMPLICIT,
 )
-
-client = IMAPClient(
-    server=server,
-    username="user@example.com",
-    password="password",
-)
 ```
 
-### TLS Modes
+Supported encryption modes:
 
 | Mode | Description |
 |---|---|
-| `TLSMode.IMPLICIT` | Establishes an encrypted connection immediately. |
-| `TLSMode.STARTTLS` | Establishes a connection and explicitly upgrades it to TLS before authentication. |
+| `TLSMode.IMPLICIT` | TLS encryption from connection establishment. |
+| `TLSMode.STARTTLS` | Explicit TLS upgrade before authentication. |
 
-mailadapter verifies TLS certificates using Python's standard SSL context.
+Some providers require application-specific passwords or OAuth2. The current implementation supports username-and-password authentication.
 
 ## Connection Policy
 
-### Explicit Configuration and Fail-Fast Behavior
+MailAdapter follows a strict, fail-fast connection policy.
 
-mailadapter follows a strict, fail-fast connection policy.
+Connections are established exclusively according to the supplied configuration. The library does not perform:
 
-The library establishes connections using the configuration provided by the consumer. It does not attempt to discover, infer, correct or replace connection settings.
-
-Specifically, mailadapter does not perform:
-
-- Automatic server discovery.
-- Automatic port detection.
-- Fallback to alternative servers or ports.
+- Automatic server or port discovery.
+- Fallback to alternative connection settings.
 - Fallback between TLS modes.
 - Fallback to unencrypted connections.
 - Automatic authentication strategy switching.
 - Automatic connection retries.
 
-If connection establishment, TLS negotiation, authentication or mailbox selection fails, the operation terminates and raises an appropriate exception.
+Failed operations raise exceptions rather than silently attempting alternative configurations.
 
-Authentication is never attempted if the configured TLS negotiation fails.
+TLS negotiation must succeed before authentication is attempted.
 
-Retry strategies, alternative configurations and recovery mechanisms are the responsibility of the consuming application.
+Each retrieval operation manages its own connection lifecycle internally. Configuration, retry strategies and recovery mechanisms remain the responsibility of the consuming application.
 
-Provider presets are convenience configurations and do not alter this policy.
-
-**mailadapter abstracts protocol mechanics, not configuration decisions.**
-
-### Connection Lifecycle
-
-Connections are managed internally through context managers.
-
-Each retrieval operation establishes its own connection, performs the requested operation and releases the connection resources.
-
-Consumers do not need to manage connection contexts manually.
-
-Independent connections also prevent concurrent asynchronous retrieval operations from sharing mutable connection state.
-
-## Authentication
-
-mailadapter's initial implementation supports username-and-password authentication.
-
-Depending on the email provider, an application-specific password may be required. Providers that require OAuth2 exclusively are not supported by password-based authentication.
-
-Correct server configuration does not guarantee that a provider permits the selected authentication mechanism.
-
-OAuth2 support is planned for a future release.
-
-Credentials should be supplied through environment variables, secret managers or other appropriate configuration mechanisms. Credentials should never be committed to source control.
+**MailAdapter abstracts protocol mechanics, not configuration decisions.**
 
 ## Exception Handling
 
-mailadapter exposes a structured exception hierarchy, allowing consumers to handle failures at different levels of granularity.
-
-```text
-MailAdapterError
-└── EmailClientError
-    ├── EmailConnectionError
-    ├── AuthenticationError
-    ├── IMAPError
-    │   ├── MailboxError
-    │   ├── SearchError
-    │   └── FetchError
-    └── SMTPError
-        └── SendError
-```
-
-Example:
+MailAdapter provides a common exception hierarchy rooted in `MailAdapterError`.
 
 ```python
 from mailadapter import (
     MailAdapterError,
     AuthenticationError,
     EmailConnectionError,
-    FetchError,
 )
 
 try:
@@ -307,54 +176,21 @@ except AuthenticationError:
 except EmailConnectionError:
     print("Connection failed")
 
-except FetchError:
-    print("Email retrieval failed")
-
 except MailAdapterError as exc:
     print(f"Email operation failed: {exc}")
 ```
 
 Underlying protocol exceptions are preserved through exception chaining where applicable.
 
-## Asynchronous Execution
-
-mailadapter provides explicit asynchronous interfaces backed by synchronous protocol implementations.
-
-Asynchronous execution is thread-based rather than a native asynchronous protocol implementation.
-
-Cancelling an asynchronous operation does not forcibly terminate an already-running blocking operation in its worker thread.
-
-Consumers should configure appropriate connection timeouts and concurrency limits.
-
-## Design Principles
-
-mailadapter prioritizes:
-
-- Correctness and predictable behavior.
-- Explicit interfaces over implicit behavior.
-- Readability and maintainability.
-- Static type safety.
-- Minimal external dependencies.
-- Separation of protocol logic and public interfaces.
-- Security-conscious connection management.
-- Architectural simplicity.
-
-Synchronous and asynchronous public interfaces are intentionally defined separately. Shared protocol logic is centralized internally, while public API consistency is maintained through automated testing.
-
-Architectural decisions and their rationale are documented in the project's Architecture Decision Records.
-
 ## Project Status
 
-mailadapter is currently in early development.
-
-The initial release focuses on IMAP retrieval and establishes the foundation for subsequent email operations.
+MailAdapter is currently under active development. The initial release focuses on IMAP retrieval. SMTP and additional authentication mechanisms are planned for subsequent releases.
 
 ## Roadmap
 
 ### v0.1.0 — IMAP Foundation
 
-- Synchronous IMAP client.
-- Asynchronous IMAP client.
+- Synchronous and asynchronous IMAP clients.
 - Search criteria and email filtering.
 - Date normalization.
 - Provider presets.
@@ -363,8 +199,7 @@ The initial release focuses on IMAP retrieval and establishes the foundation for
 
 ### v0.2.0 — Email Operations
 
-- SMTP client.
-- Asynchronous SMTP client.
+- Synchronous and asynchronous SMTP clients.
 - Attachment management.
 - Extended mailbox operations.
 
@@ -384,54 +219,30 @@ The initial release focuses on IMAP retrieval and establishes the foundation for
 
 ## Development
 
-Clone the repository and install the package in editable mode.
-
 ```bash
-git clone <repository-url>
-cd simplemail
+git clone https://github.com/KarstCoding/mailadapter.git
+cd mailadapter
 
 python -m venv .venv
+```
 
+Activate the virtual environment and install the package in editable mode:
+
+```bash
 python -m pip install -e .
-```
-
-Activate the virtual environment before installing the package.
-
-Install development dependencies:
-
-```bash
-python -m pip install pytest pytest-cov ruff mypy
-```
-
-Run the test suite:
-
-```bash
-python -m pytest
-```
-
-Run linting and static type checking:
-
-```bash
-ruff check .
-mypy src/
 ```
 
 ## Contributing
 
 Contributions, bug reports and feature requests are welcome.
 
-Contributors are encouraged to prioritize explicit implementations, maintainability and readability over unnecessary abstraction.
+MailAdapter prioritizes explicit interfaces, readability, maintainability and predictable behavior over unnecessary abstraction.
 
-Please consult `CONTRIBUTING.md` and the Architecture Decision Records before proposing substantial architectural changes.
-
-## Security
-
-Security-related vulnerabilities should be reported according to the instructions provided in `SECURITY.md`.
-
-Do not include credentials, authentication tokens or private email content in public issue reports.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Architecture Decision Records](docs/adr/) for further information.
 
 ## License
 
-SimpleMail is distributed under the MIT License.
+MailAdapter is distributed under the [MIT License](LICENSE).
 
-See `LICENSE` for details.
+Developed and maintained by [KarstCoding](https://karstcoding.com).
+Docs: (https://karstcoding.com/open-source/mailadapter)

@@ -4,9 +4,11 @@ from dateutil.parser import parse, ParserError
 
 
 
-def normalize_date(value: str | date | datetime) -> str:
-    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Oct', 'Nov', 'Dec']
 
+_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+
+def normalize_date(value: str | date | datetime) -> str:
     if isinstance(value, str):
         try:
             value = datetime.fromisoformat(value)
@@ -29,4 +31,4 @@ def normalize_date(value: str | date | datetime) -> str:
             f'Unsupported date type: {type(value).__name__}'
         )
 
-    return f'{value.day:02d}-{months[value.month - 1]}-{value.year:04d}'
+    return f'{value.day:02d}-{_MONTHS[value.month - 1]}-{value.year:04d}'

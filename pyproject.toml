@@ -14,7 +14,7 @@ authors = [
     { name = "KarstCoding" }
 ]
 
-dependencies = ["python-dateutil>=4.0.0"]
+dependencies = ["python-dateutil"]
 
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
@@ -24,9 +24,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://karstcoding.com"
-Repository = "https://github.com/KarstCoding/simplemail"
-Issues = "https://github.com/KarstCoding/simplemail/issues"
+Homepage = "https://karstcoding.com/open-source/mailadapter"
+Repository = "https://github.com/KarstCoding/mailadapter"
+Issues = "https://github.com/KarstCoding/mailadapter/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/simplemail"]
+packages = ["src/mailadapter"]

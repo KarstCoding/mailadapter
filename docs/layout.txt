@@ -1,4 +1,4 @@
-simplemail/
+mailadapter/
 ├── .github/
 │   ├── workflows/
 │   │   ├── ci.yml
@@ -7,7 +7,7 @@ simplemail/
 │   └── pull_request_template.md
 │
 ├── src/
-│   └── simplemail/
+│   └── mailadapter/
 │       ├── __init__.py
 │       ├── client.py
 │       ├── exceptions.py

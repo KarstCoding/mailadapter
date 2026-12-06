@@ -18,7 +18,7 @@ from ..exceptions import (
 
 
 class _BaseIMAPClient:
-    def __init__(self, server: str | ServerConfig, username: str, password: str):
+    def __init__(self, server: str | ServerConfig, username: str, password: str, *, mailbox: str='INBOX', timeout: float=30.0):
         self.server = (
             ServerConfig(server, 993)
             if isinstance(server, str)
@@ -27,6 +27,8 @@ class _BaseIMAPClient:
 
         self.username = username
         self.password = password
+        self.mailbox = mailbox
+        self.timeout = timeout
 
 
     def _imap(self) -> IMAPConnection:
@@ -35,7 +37,9 @@ class _BaseIMAPClient:
             port=self.server.port,
             username=self.username,
             password=self.password,
-            tls=self.server.tls
+            tls=self.server.tls,
+            mailbox=self.mailbox,
+            timeout=self.timeout
         )
 
 
@@ -58,10 +62,23 @@ class _BaseIMAPClient:
                 raise SearchError("IMAP search failed")
 
             for email_id in data[0].split():
-                status, response = imap.fetch(email_id, '(BODY.PEEK[])')
+                try:
+                    status, response = imap.fetch(email_id, '(BODY.PEEK[])')
+
+                except (OSError, imaplib.IMAP4.abort) as exc:
+                    raise EmailConnectionError(
+                        'Connection lost during IMAP fetch'
+                    ) from exc
+
+                except imaplib.IMAP4.error as exc:
+                    raise FetchError(
+                        f'Failed to fetch email: {email_id!r}'
+                    ) from exc
 
                 if status != 'OK':
-                    raise SearchError("IMAP search failed")
+                    raise FetchError(
+                        f'Failed to fetch email: {email_id!r}'
+                    )
 
                 for item in response:
                     if isinstance(item, tuple):

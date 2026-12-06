@@ -1,5 +1,5 @@
 class MailAdapterError(Exception):
-    """Base exception for all SimpleMail errors."""
+    """Base exception for all mailadapter errors."""
 
 
 

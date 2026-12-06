@@ -42,8 +42,6 @@ class IMAPConnection:
 
 
     def _connect(self) -> None:
-        assert self._connection is not None
-
         ssl_context = ssl.create_default_context()
 
         try:
@@ -121,7 +119,11 @@ class IMAPConnection:
             self._connection.logout()
 
         except (imaplib.IMAP4.error, OSError):
-            pass
+            try:
+                self._connection.shutdown()
+
+            except OSError:
+                pass
 
         finally:
             self._connection = None
